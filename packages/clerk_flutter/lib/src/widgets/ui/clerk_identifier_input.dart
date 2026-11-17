@@ -7,6 +7,7 @@ import 'package:clerk_flutter/src/widgets/ui/clerk_phone_number_form_field.dart'
 import 'package:clerk_flutter/src/widgets/ui/clerk_text_form_field.dart';
 import 'package:clerk_flutter/src/widgets/ui/closeable.dart';
 import 'package:clerk_flutter/src/widgets/ui/common.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:phone_input/phone_input_package.dart';
 
@@ -24,6 +25,9 @@ class ClerkIdentifierInput extends StatefulWidget {
     this.identifierType,
     this.initialValue,
     this.onSubmit,
+    this.autofillHints,
+    this.keyboardType,
+    this.textInputAction,
   });
 
   /// The method to call when the input text changes
@@ -40,6 +44,15 @@ class ClerkIdentifierInput extends StatefulWidget {
 
   /// The value with which to initialise the field
   final Identifier? initialValue;
+
+  /// Optional autofill hints for the text field
+  final Iterable<String>? autofillHints;
+
+  /// Optional keyboard type for the text field
+  final TextInputType? keyboardType;
+
+  /// Optional text input action
+  final TextInputAction? textInputAction;
 
   @override
   State<ClerkIdentifierInput> createState() => _ClerkIdentifierInputState();
@@ -146,6 +159,24 @@ class _ClerkIdentifierInputState extends State<ClerkIdentifierInput> {
 
     final authState = ClerkAuth.of(context);
     final l10ns = authState.localizationsOf(context);
+    final defaultHints = switch (emailStrategies) {
+      final s
+          when s.any((e) => e == clerk.Strategy.emailAddress) &&
+              s.any((e) => e == clerk.Strategy.username) =>
+        const [AutofillHints.username, AutofillHints.email],
+      final s when s.any((e) => e == clerk.Strategy.emailAddress) => const [
+          AutofillHints.email
+        ],
+      final s when s.any((e) => e == clerk.Strategy.username) => const [
+          AutofillHints.username
+        ],
+      _ => const [AutofillHints.username, AutofillHints.email],
+    };
+    final defaultKeyboardType =
+        emailStrategies.any((e) => e == clerk.Strategy.emailAddress)
+            ? TextInputType.emailAddress
+            : TextInputType.text;
+
     return Column(
       children: [
         if (hasEmailStrategies) //
@@ -163,6 +194,9 @@ class _ClerkIdentifierInputState extends State<ClerkIdentifierInput> {
                   context: context,
                 ),
               ),
+              autofillHints: widget.autofillHints ?? defaultHints,
+              keyboardType: widget.keyboardType ?? defaultKeyboardType,
+              textInputAction: widget.textInputAction,
               onChanged: (ident) => _onChanged(Identifier(ident)),
               onSubmit: _onSubmit,
               focusNode: _emailFocusNode,
