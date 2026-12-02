@@ -5,6 +5,7 @@ class TestAuthConfig extends AuthConfig {
   const TestAuthConfig({
     required super.publishableKey,
     super.httpService = const _NoneHttpService(),
+    super.startupRequestTimeout,
     super.retryOptions = const RetryOptions(maxAttempts: 1),
   }) : super(
           sessionTokenPolling: false,

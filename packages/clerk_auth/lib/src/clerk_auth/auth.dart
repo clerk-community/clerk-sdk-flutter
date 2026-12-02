@@ -32,7 +32,6 @@ class Auth {
 
   late final Api _api;
 
-  static const _initialisationTimeout = Duration(milliseconds: 1000);
   static const _refetchDelay = Duration(seconds: 10);
   static const _kClientKey = r'$client';
   static const _kEnvKey = r'$env';
@@ -189,7 +188,7 @@ class Auth {
     }
 
     if (_client.isEmpty || _env.isEmpty) {
-      _refetchTimer = Timer.periodic(_refetchDelay, _retryFetchClientAndEnv);
+      _scheduleRetry();
     }
 
     await telemetry.initialize(
@@ -222,6 +221,7 @@ class Auth {
     _pollTimer?.cancel();
     _clientTimer?.cancel();
     _refetchTimer?.cancel();
+    _refetchTimer = null;
     _api.terminate();
     _sessionTokens.close();
     telemetry.terminate();
@@ -257,21 +257,29 @@ class Auth {
     return sessionToken;
   }
 
-  Future<void> _retryFetchClientAndEnv(_) async {
+  void _scheduleRetry() {
+    _refetchTimer = Timer(_refetchDelay, _retryFetchClientAndEnv);
+  }
+
+  Future<void> _retryFetchClientAndEnv() async {
     final (client, env) = await _fetchClientAndEnv();
-    if (client.isNotEmpty && env.isNotEmpty) {
-      this.client = client;
-      this.env = env;
-      _refetchTimer?.cancel();
-      _refetchTimer = null;
-      update();
+    if (_refetchTimer == null) return; // Terminated during the fetch.
+    if (client.isEmpty || env.isEmpty) {
+      _scheduleRetry();
+      return;
     }
+    this.client = client;
+    this.env = env;
+    _refetchTimer = null;
+    update();
   }
 
   Future<(Client, Environment)> _fetchClientAndEnv() async {
     try {
-      final client = await _api.createClient().timeout(_initialisationTimeout);
-      final env = await _api.environment().timeout(_initialisationTimeout);
+      final client =
+          await _api.createClient().timeout(config.startupRequestTimeout);
+      final env =
+          await _api.environment().timeout(config.startupRequestTimeout);
       return (client, env);
     } on Exception {
       // either get both or neither (shouldn't initialise with different
