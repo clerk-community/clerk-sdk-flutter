@@ -25,6 +25,7 @@ class AuthConfig {
     required this.persistor,
     this.flags = const SdkFlags(),
     this.sessionTokenPolling = true,
+    this.startupRequestTimeout = const Duration(seconds: 1),
     this.retryOptions = const RetryOptions(),
     this.defaultSessionTokenTemplate,
     // ignore: deprecated_member_use_from_same_package
@@ -63,6 +64,10 @@ class AuthConfig {
 
   /// Do we want to regularly poll for a new session token?
   final bool sessionTokenPolling;
+
+  /// Deadline for each client and environment request during startup and its
+  /// background retries. Defaults to one second to allow fast cache fallback.
+  final Duration startupRequestTimeout;
 
   /// Options for retrying failed requests
   final RetryOptions retryOptions;

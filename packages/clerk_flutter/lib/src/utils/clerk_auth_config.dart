@@ -39,6 +39,7 @@ class ClerkAuthConfig extends clerk.AuthConfig {
     super.clientRefreshPeriod,
     super.httpService,
     super.httpConnectionTimeout,
+    super.startupRequestTimeout,
     super.retryOptions,
     super.defaultSessionTokenTemplate,
     this.loading = defaultLoadingWidget,
