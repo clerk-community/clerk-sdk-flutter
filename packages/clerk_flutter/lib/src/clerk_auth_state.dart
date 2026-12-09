@@ -479,6 +479,7 @@ class _SsoWebViewOverlayState extends State<_SsoWebViewOverlay> {
         NavigationDelegate(
           onPageFinished: (_) => _updateTitle(),
           onWebResourceError: (e) {
+            if (!mounted) return;
             final l10ns = ClerkAuth.localizationsOf(context);
             widget.onError(
               clerk.ClerkError.clientAppError(
