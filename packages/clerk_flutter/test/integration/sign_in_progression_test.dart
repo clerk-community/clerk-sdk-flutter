@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:clerk_auth/clerk_auth.dart' as clerk;
+import 'package:clerk_flutter/clerk_flutter.dart';
 import 'package:clerk_flutter/src/widgets/authentication/clerk_sign_in_panel.dart';
 import 'package:clerk_flutter/src/widgets/ui/closeable.dart';
 import 'package:flutter/material.dart';
@@ -68,7 +69,8 @@ void main() {
           ),
         );
 
-        expect(authState.signIn, isNull, reason: 'should start without a sign-in');
+        expect(authState.signIn, isNull,
+            reason: 'should start without a sign-in');
 
         // What ClerkSignInPanel._continue runs when "Continue" is tapped
         // on the identifier screen.
@@ -142,6 +144,111 @@ void main() {
       },
     );
   });
+
+  group('Password sign-in', () {
+    final password = find.byWidgetPredicate(
+      (widget) => widget is EditableText && widget.obscureText,
+    );
+    final submit = find.text('Continue');
+
+    Future<_SignInFlowHttpService> openPassword(
+      WidgetTester tester, {
+      bool resume = false,
+    }) async {
+      final service = _SignInFlowHttpService(
+        initialClient: resume ? progressedClient() : initialClient(),
+        signInClient: progressedClient(),
+        environment: environment,
+      );
+      final auth = await createTestAuthState(
+        config: TestClerkAuthConfig(httpService: service),
+      );
+      addTearDown(auth.terminate);
+      await tester.pumpWidget(
+        TestClerkAuthWrapper(
+          authState: auth,
+          child: const Scaffold(body: ClerkAuthentication()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      if (!resume) {
+        await tester.enterText(
+          find.byType(TextFormField).first,
+          'user@example.com',
+        );
+        await tester.pump();
+        await tester.tap(submit);
+        await tester.pumpAndSettle();
+      }
+      expect(password, findsOneWidget);
+      return service;
+    }
+
+    testWidgets('a replacement password can be submitted after a rejection',
+        (tester) async {
+      final service = await openPassword(tester);
+      await tester.enterText(password, 'first');
+      await tester.pumpAndSettle();
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(service.attempts, ['first']);
+
+      await tester.enterText(password, 'replacement');
+      await tester.pumpAndSettle();
+      expect(submit.hitTestable(), findsOneWidget);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(service.attempts, ['first', 'replacement']);
+    });
+
+    testWidgets('a resumed password step offers Continue when non-empty',
+        (tester) async {
+      await openPassword(tester, resume: true);
+      expect(submit, findsNothing);
+      final alternative = find.text('Email code to u***@example.com');
+      expect(alternative.hitTestable(), findsOneWidget);
+      await tester.enterText(password, 'example');
+      await tester.pumpAndSettle();
+      expect(submit.hitTestable(), findsOneWidget);
+      expect(tester.getBottomLeft(submit).dy,
+          lessThan(tester.getTopLeft(alternative).dy));
+      await tester.enterText(password, '');
+      await tester.pumpAndSettle();
+      expect(submit, findsNothing);
+    });
+
+    testWidgets('keyboard submission still works on a resumed password step',
+        (tester) async {
+      final service = await openPassword(tester, resume: true);
+      await tester.enterText(password, 'example');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(service.attempts, ['example']);
+    });
+
+    testWidgets('Continue stays above the keyboard on a short screen',
+        (tester) async {
+      const size = Size(320, 568);
+      const keyboard = FakeViewPadding(bottom: 320);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      addTearDown(tester.view.reset);
+      final service = await openPassword(tester);
+      await tester.showKeyboard(password);
+      tester.view.viewInsets = keyboard;
+      await tester.pumpAndSettle();
+      await tester.enterText(password, 'example');
+      await tester.pumpAndSettle();
+      expect(password.hitTestable(), findsOneWidget);
+      expect(submit.hitTestable(), findsOneWidget);
+      final button = find.widgetWithText(FilledButton, 'Continue');
+      expect(tester.getBottomLeft(button).dy,
+          lessThanOrEqualTo(size.height - keyboard.bottom));
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(service.attempts, ['example']);
+    });
+  });
 }
 
 /// Serves a scripted sign-in flow: the initial client for `GET /client`,
@@ -155,6 +262,7 @@ class _SignInFlowHttpService extends TestHttpService {
   }) : super(client: initialClient, environment: environment);
 
   final clerk.Client signInClient;
+  final attempts = <String>[];
 
   @override
   Future<Response> send(
@@ -166,6 +274,26 @@ class _SignInFlowHttpService extends TestHttpService {
   }) {
     if (uri.path.contains('/sign_ins')) {
       final clientJson = signInClient.toJson();
+      if (uri.path.endsWith('/attempt_first_factor') &&
+          params?['password'] is String) {
+        attempts.add(params!['password'] as String);
+        if (attempts.length == 1) {
+          return Future.value(
+            Response(
+              jsonEncode({
+                'client': clientJson,
+                'errors': [
+                  {
+                    'code': 'form_password_incorrect',
+                    'message': 'Incorrect password',
+                  },
+                ],
+              }),
+              422,
+            ),
+          );
+        }
+      }
       return Future.value(
         Response(
           jsonEncode({
@@ -176,6 +304,7 @@ class _SignInFlowHttpService extends TestHttpService {
         ),
       );
     }
-    return super.send(method, uri, headers: headers, params: params, body: body);
+    return super
+        .send(method, uri, headers: headers, params: params, body: body);
   }
 }

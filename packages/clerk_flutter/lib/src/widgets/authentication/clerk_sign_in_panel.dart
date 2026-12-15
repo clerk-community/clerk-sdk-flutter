@@ -161,6 +161,10 @@ class _ClerkSignInPanelState extends State<ClerkSignInPanel>
   }
 
   void _updatePassword(String password) {
+    // A resumed sign-in or a rejected attempt has no selected strategy.
+    if (_strategy.isUnknown && password.isNotEmpty) {
+      _strategy = clerk.Strategy.password;
+    }
     _checkForRebuild(password, _password);
     _password = password;
   }
@@ -208,6 +212,13 @@ class _ClerkSignInPanelState extends State<ClerkSignInPanel>
     final clientTrustFactors = signIn.factorsFor(clerk.Stage.second);
     final showClientTrustFactors = signIn.needsClientTrust &&
         _externalActionFactorChosen(clientTrustFactors) == false;
+
+    final inlineControls =
+        showFirstFactors && firstFactors.any((f) => f.strategy.isPassword);
+    final controls = ClerkControlButtons(
+      onContinue: _needsCont(signIn) ? () => _continue(authState) : null,
+      onBack: _needsBack(signIn) ? () => _reset(authState) : null,
+    );
 
     final showSomething = showIdentifierInput ||
         showHeading ||
@@ -285,6 +296,7 @@ class _ClerkSignInPanelState extends State<ClerkSignInPanel>
           child: _FactorList(
             key: const Key('firstFactors'),
             factors: firstFactors,
+            passwordControls: inlineControls ? controls : null,
             onPasswordChanged: _updatePassword,
             onSubmit: (strategy) => _continue(authState, strategy: strategy),
           ),
@@ -312,13 +324,10 @@ class _ClerkSignInPanelState extends State<ClerkSignInPanel>
           ),
         ),
 
-        verticalMargin8,
-
-        // Buttons
-        ClerkControlButtons(
-          onContinue: _needsCont(signIn) ? () => _continue(authState) : null,
-          onBack: _needsBack(signIn) ? () => _reset(authState) : null,
-        ),
+        if (!inlineControls) ...[
+          verticalMargin8,
+          controls,
+        ],
 
         verticalMargin16,
 
@@ -468,6 +477,7 @@ class _FactorList extends StatelessWidget {
     required this.factors,
     required this.onSubmit,
     this.onPasswordChanged,
+    this.passwordControls,
   });
 
   final List<clerk.Factor> factors;
@@ -475,6 +485,8 @@ class _FactorList extends StatelessWidget {
   final ValueChanged<clerk.Strategy> onSubmit;
 
   final ValueChanged<String>? onPasswordChanged;
+
+  final Widget? passwordControls;
 
   Future<void> _openPasswordResetFlow(BuildContext context) async {
     await ClerkForgottenPasswordPanel.show(context);
@@ -500,6 +512,11 @@ class _FactorList extends StatelessWidget {
               label: l10ns.password,
               hint: l10ns.enterYourPassword,
               obscureText: true,
+              // Leave room for the controls below the field when it scrolls
+              // into view above the keyboard.
+              scrollPadding: passwordControls == null
+                  ? const EdgeInsets.all(20)
+                  : const EdgeInsets.fromLTRB(20, 20, 20, 76),
               onChanged: onPasswordChanged,
               onSubmit: (_) => onSubmit(clerk.Strategy.password),
               trailing: canResetPassword
@@ -514,6 +531,10 @@ class _FactorList extends StatelessWidget {
                   : null,
             ),
           ),
+        if (passwordControls case final controls?) ...[
+          verticalMargin8,
+          controls,
+        ],
         if (otherFactors.isNotEmpty) ...[
           if (hasPassword) //
             const OrDivider(),

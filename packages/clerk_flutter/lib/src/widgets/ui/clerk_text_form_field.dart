@@ -26,7 +26,11 @@ class ClerkTextFormField extends StatelessWidget {
     this.validator,
     this.trailing,
     this.hint,
+    this.scrollPadding = const EdgeInsets.all(20),
   });
+
+  /// Space to keep visible around the focused input when the keyboard opens.
+  final EdgeInsets scrollPadding;
 
   /// Report changes back to calling widget
   final ValueChanged<String>? onChanged;
@@ -95,6 +99,7 @@ class ClerkTextFormField extends StatelessWidget {
           focusNode: focusNode,
           inputFormatter: inputFormatter,
           hint: hint,
+          scrollPadding: scrollPadding,
         ),
       ],
     );
@@ -109,6 +114,7 @@ class _TextField extends StatefulWidget {
     required this.initial,
     required this.onObscure,
     required this.validator,
+    required this.scrollPadding,
     required this.autofocus,
     this.inputFormatter,
     this.focusNode,
@@ -125,6 +131,7 @@ class _TextField extends StatefulWidget {
   final TextInputFormatter? inputFormatter;
   final String? initial;
   final String? hint;
+  final EdgeInsets scrollPadding;
 
   List<TextInputFormatter>? get inputFormatters => switch (inputFormatter) {
         TextInputFormatter formatter => [formatter],
@@ -152,6 +159,7 @@ class _TextFieldState extends State<_TextField> {
     final themeExtension = ClerkAuth.themeExtensionOf(context);
     return TextFormField(
       initialValue: widget.initial,
+      scrollPadding: widget.scrollPadding,
       autofocus: widget.autofocus,
       focusNode: widget.focusNode,
       style: themeExtension.styles.inputText.copyWith(
