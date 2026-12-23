@@ -67,15 +67,15 @@ class ClerkInputDialog extends StatelessWidget {
                             label: Text(localizations.cancel),
                             onPressed: () => Navigator.of(context).pop(false),
                             style: ClerkMaterialButtonStyle.light,
-                            height: 16,
+                            height: 36,
                           ),
                           if (showOk) ...[
                             horizontalMargin8,
                             ClerkMaterialButton(
                               label: Text(localizations.ok),
                               onPressed: () => Navigator.of(context).pop(true),
-                              style: ClerkMaterialButtonStyle.light,
-                              height: 16,
+                              style: ClerkMaterialButtonStyle.dark,
+                              height: 36,
                             ),
                           ],
                         ],

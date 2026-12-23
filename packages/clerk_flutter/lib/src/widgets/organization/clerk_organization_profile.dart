@@ -100,7 +100,7 @@ class _ClerkOrganizationProfileState extends State<ClerkOrganizationProfile>
                 child: EditableProfileData(
                   name: org.name,
                   imageUrl: org.imageUrl,
-                  avatarBorderRadius: borderRadius4,
+                  avatarBorderRadius: borderRadius12,
                   editable: membership.hasPermission(
                     clerk.Permission.membershipsManage,
                   ),

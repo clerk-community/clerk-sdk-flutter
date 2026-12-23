@@ -131,7 +131,7 @@ class _LogoPicker extends StatelessWidget {
             dimension: 64,
             child: imageFile is File
                 ? ClipRRect(
-                    borderRadius: borderRadius4,
+                    borderRadius: borderRadius12,
                     child: Image.file(
                       imageFile!,
                       fit: BoxFit.cover,
