@@ -5,7 +5,6 @@ import 'package:clerk_flutter/src/widgets/ui/clerk_avatar.dart';
 import 'package:clerk_flutter/src/widgets/ui/clerk_row_label.dart';
 import 'package:clerk_flutter/src/widgets/ui/common.dart';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 
 /// A [Function] that accepts and acts on edited data
 typedef EditableDataSubmitter = Future<void> Function(String name, File? image);
@@ -61,14 +60,6 @@ class _EditableProfileDataState extends State<EditableProfileData> {
     super.dispose();
   }
 
-  Future<void> _chooseImage(BuildContext context, ImageSource source) async {
-    final picker = ImagePicker();
-    final image = await picker.pickImage(source: source);
-    if (context.mounted && image != null) {
-      setState(() => this.image = File(image.path));
-    }
-  }
-
   Future<void> _update([_]) async {
     await widget.onSubmit(_controller.text, image);
     if (context.mounted) {
@@ -95,28 +86,6 @@ class _EditableProfileDataState extends State<EditableProfileData> {
                 borderRadius: widget.avatarBorderRadius,
                 file: image,
               ),
-              if (isEditing) ...[
-                Positioned(
-                  bottom: -4,
-                  right: -4,
-                  child: _ImageUploadButton(
-                    icon: Icons.camera_alt,
-                    onChooseImage: () {
-                      _chooseImage(context, ImageSource.camera);
-                    },
-                  ),
-                ),
-                Positioned(
-                  bottom: -4,
-                  left: -4,
-                  child: _ImageUploadButton(
-                    icon: Icons.image,
-                    onChooseImage: () {
-                      _chooseImage(context, ImageSource.gallery);
-                    },
-                  ),
-                ),
-              ],
             ],
           ),
         ),

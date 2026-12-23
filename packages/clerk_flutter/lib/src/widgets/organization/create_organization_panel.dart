@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:clerk_auth/clerk_auth.dart';
-import 'package:clerk_flutter/src/assets.dart';
 import 'package:clerk_flutter/src/utils/clerk_sdk_localization_ext.dart';
 import 'package:clerk_flutter/src/widgets/control/clerk_auth.dart';
 import 'package:clerk_flutter/src/widgets/ui/clerk_material_button.dart';
@@ -10,8 +9,6 @@ import 'package:clerk_flutter/src/widgets/ui/clerk_text_form_field.dart';
 import 'package:clerk_flutter/src/widgets/ui/common.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:image_picker/image_picker.dart';
 
 /// The [CreateOrganizationPanel] component is used to render an organization
 /// creation UI that allows users to create brand new organizations within
@@ -39,15 +36,6 @@ class _CreateOrganizationPanelState extends State<CreateOrganizationPanel> {
 
   String _name = '';
   String _slug = '';
-  File? _image;
-
-  Future<void> _chooseImage(BuildContext context, ImageSource source) async {
-    final picker = ImagePicker();
-    final image = await picker.pickImage(source: source);
-    if (context.mounted && image != null) {
-      setState(() => _image = File(image.path));
-    }
-  }
 
   String _generateSlug(String name) {
     name = name.orNullIfEmpty ?? _l10ns.myOrganization;
@@ -68,17 +56,6 @@ class _CreateOrganizationPanelState extends State<CreateOrganizationPanel> {
               title: _l10ns.setUpYourOrganization,
               subtitle: _l10ns.enterYourOrganizationDetailsToContinue,
             ),
-            Text(
-              _l10ns.logo,
-              style: themeExtension.styles.text,
-              maxLines: 1,
-            ),
-            verticalMargin4,
-            _LogoPicker(
-              imageFile: _image,
-              openPicker: (source) => _chooseImage(context, source),
-            ),
-            verticalMargin28,
             ClerkTextFormField(
               label: _l10ns.name,
               initial: _name,
@@ -99,7 +76,7 @@ class _CreateOrganizationPanelState extends State<CreateOrganizationPanel> {
               child: SizedBox(
                 width: 150.0,
                 child: ClerkMaterialButton(
-                  onPressed: () => widget.onSubmit(_name, _slug, _image),
+                  onPressed: () => widget.onSubmit(_name, _slug, null),
                   label: Text(_l10ns.createOrganization),
                 ),
               ),
@@ -107,86 +84,6 @@ class _CreateOrganizationPanelState extends State<CreateOrganizationPanel> {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _LogoPicker extends StatelessWidget {
-  const _LogoPicker({this.imageFile, required this.openPicker});
-
-  final File? imageFile;
-  final ValueChanged<ImageSource> openPicker;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10ns = ClerkAuth.localizationsOf(context);
-    final themeExtension = ClerkAuth.themeExtensionOf(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => openPicker(ImageSource.camera),
-          child: SizedBox.square(
-            dimension: 64,
-            child: imageFile is File
-                ? ClipRRect(
-                    borderRadius: borderRadius4,
-                    child: Image.file(
-                      imageFile!,
-                      fit: BoxFit.cover,
-                    ),
-                  )
-                : SvgPicture.asset(
-                    ClerkAssets.uploadLogoPlaceholder,
-                    package: 'clerk_flutter',
-                  ),
-          ),
-        ),
-        horizontalMargin16,
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  SizedBox(
-                    height: 20,
-                    width: 40,
-                    child: ClerkMaterialButton(
-                      style: ClerkMaterialButtonStyle.light,
-                      onPressed: () => openPicker(ImageSource.camera),
-                      label: Icon(
-                        Icons.camera_alt,
-                        color: themeExtension.colors.lightweightText,
-                      ),
-                    ),
-                  ),
-                  horizontalMargin8,
-                  SizedBox(
-                    height: 20,
-                    width: 40,
-                    child: ClerkMaterialButton(
-                      style: ClerkMaterialButtonStyle.light,
-                      onPressed: () => openPicker(ImageSource.gallery),
-                      label: Icon(
-                        Icons.collections,
-                        color: themeExtension.colors.lightweightText,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              verticalMargin10,
-              Text(
-                l10ns.recommendSize,
-                maxLines: 2,
-                style: themeExtension.styles.text,
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }
