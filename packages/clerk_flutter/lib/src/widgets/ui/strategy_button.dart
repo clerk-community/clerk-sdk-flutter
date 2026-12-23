@@ -78,22 +78,28 @@ class StrategyButton extends StatelessWidget {
     final themeExtension = ClerkAuth.themeExtensionOf(context);
     return MaterialButton(
       onPressed: onClick,
-      elevation: 2.0,
-      padding: horizontalPadding16 + verticalPadding8,
+      elevation: 0,
+      highlightElevation: 0,
+      focusElevation: 0,
+      hoverElevation: 0,
+      color: themeExtension.colors.altBackground,
+      padding: horizontalPadding16 + verticalPadding12,
       shape: RoundedRectangleBorder(
-        borderRadius: borderRadius4,
+        borderRadius: borderRadius12,
         side: BorderSide(color: themeExtension.colors.borderSide),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
-          Icon(_icons[strategy], color: themeExtension.colors.icon),
-          horizontalMargin8,
+          Icon(_icons[strategy], color: themeExtension.colors.icon, size: 20),
+          horizontalMargin12,
           Flexible(
             child: Text(
               _label(localizations),
               maxLines: 2,
-              style: themeExtension.styles.subheading,
+              style: themeExtension.styles.subheading.copyWith(
+                color: themeExtension.colors.text,
+              ),
             ),
           ),
         ],

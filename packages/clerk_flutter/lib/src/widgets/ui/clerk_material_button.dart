@@ -22,9 +22,9 @@ class ClerkMaterialButton extends StatelessWidget {
     this.onPressed,
     required this.label,
     this.style = ClerkMaterialButtonStyle.dark,
-    this.elevation = 2.0,
+    this.elevation = 0.0,
     this.square = false,
-    this.height = 32,
+    this.height = 46,
   });
 
   /// Called when the button is tapped or otherwise activated.
@@ -56,9 +56,12 @@ class ClerkMaterialButton extends StatelessWidget {
     final child = DefaultTextStyle(
       style: themeExtension.styles.button.copyWith(color: textColor),
       child: IconTheme(
-        data: IconThemeData(color: textColor, size: 16.0),
+        data: IconThemeData(
+          color: textColor,
+          size: height >= 40 ? 18.0 : 16.0,
+        ),
         child: Padding(
-          padding: horizontalPadding4,
+          padding: horizontalPadding8,
           child: label,
         ),
       ),
@@ -70,13 +73,15 @@ class ClerkMaterialButton extends StatelessWidget {
       child: FilledButton(
         onPressed: onPressed,
         style: ButtonStyle(
+          elevation: WidgetStateProperty.all(elevation),
           padding: WidgetStateProperty.all(EdgeInsets.zero),
           backgroundColor: WidgetStateProperty.all(color),
           foregroundColor: WidgetStateProperty.all(textColor),
           shape: WidgetStateProperty.all(
             RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(height / 6),
-              side: themeExtension.borderSide,
+              borderRadius:
+                  square ? BorderRadius.circular(height / 4) : borderRadius12,
+              side: dark ? BorderSide.none : themeExtension.borderSide,
             ),
           ),
         ),

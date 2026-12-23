@@ -56,8 +56,31 @@ class _ClerkOAuthPanelState extends State<ClerkOAuthPanel>
           return emptyWidget;
         }
 
+        if (socialConnections.length <= 3) {
+          return Row(
+            children: [
+              for (int i = 0; i < socialConnections.length; i++) ...[
+                if (i > 0) horizontalMargin12,
+                Expanded(
+                  child: SocialConnectionButton(
+                    key: ValueKey<clerk.SocialConnection>(socialConnections[i]),
+                    connection: socialConnections[i],
+                    onPressed: _connection == null ||
+                            _connection == socialConnections[i]
+                        ? () => _onStrategyChosen(
+                              authState,
+                              socialConnections[i],
+                            )
+                        : null,
+                  ),
+                ),
+              ],
+            ],
+          );
+        }
+
         return Wrap(
-          spacing: 8,
+          spacing: 12,
           runSpacing: 12,
           alignment: WrapAlignment.center,
           children: [

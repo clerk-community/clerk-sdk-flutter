@@ -39,16 +39,20 @@ class SocialConnectionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final themeExtension = ClerkAuth.themeExtensionOf(context);
     return SizedBox(
-      width: 45,
-      height: 30,
+      height: 48,
       child: AnimatedOpacity(
         duration: const Duration(milliseconds: 200),
         opacity: onPressed == null ? 0.5 : 1.0,
         child: MaterialButton(
           onPressed: onPressed,
-          elevation: 2.0,
+          minWidth: 72,
+          elevation: 0,
+          highlightElevation: 0,
+          focusElevation: 0,
+          hoverElevation: 0,
+          color: themeExtension.colors.altBackground,
           shape: RoundedRectangleBorder(
-            borderRadius: borderRadius4,
+            borderRadius: borderRadius12,
             side: BorderSide(color: themeExtension.colors.borderSide),
           ),
           textColor: themeExtension.colors.lightweightText,
@@ -57,13 +61,13 @@ class SocialConnectionButton extends StatelessWidget {
                   connection.logoUrl,
                   invertColors: connection.invertLogoForDarkMode &&
                       themeExtension.brightness == Brightness.dark,
-                  width: 14,
+                  width: 20,
                 )
               : Text(
                   connection.name.initials,
                   textAlign: TextAlign.center,
                   style: themeExtension.styles.heading.copyWith(
-                    height: .1,
+                    height: 1.0,
                     fontSize: 16,
                   ),
                   textScaler: TextScaler.noScaling,

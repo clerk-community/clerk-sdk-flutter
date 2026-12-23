@@ -133,7 +133,7 @@ void main() {
       expect(find.text('G'), findsOneWidget);
     });
 
-    testWidgets('has fixed size', (tester) async {
+    testWidgets('has accessible touch-target height', (tester) async {
       const connection = clerk.SocialConnection(
         strategy: clerk.Strategy.oauthGoogle,
         name: 'Google',
@@ -152,8 +152,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final sizedBoxes = tester.widgetList<SizedBox>(find.byType(SizedBox));
-      expect(
-          sizedBoxes.any((box) => box.width == 45 && box.height == 30), isTrue);
+      expect(sizedBoxes.any((box) => box.height == 48), isTrue);
     });
   });
 }

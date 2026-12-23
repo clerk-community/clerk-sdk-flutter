@@ -36,13 +36,29 @@ BorderSide inputBorderSide(BuildContext context) {
 }
 
 OutlineInputBorder outlineInputBorder(BuildContext context) =>
-    OutlineInputBorder(borderSide: inputBorderSide(context));
+    OutlineInputBorder(
+      borderRadius: borderRadius12,
+      borderSide: inputBorderSide(context),
+    );
+
+OutlineInputBorder focusedOutlineInputBorder(BuildContext context) {
+  final themeExtension = ClerkAuth.themeExtensionOf(context);
+  return OutlineInputBorder(
+    borderRadius: borderRadius12,
+    borderSide: BorderSide(color: themeExtension.colors.accent, width: 1.5),
+  );
+}
 
 OutlinedBorder inputBoxBorder(BuildContext context) => RoundedRectangleBorder(
-    side: inputBorderSide(context), borderRadius: borderRadius4);
+    side: inputBorderSide(context), borderRadius: borderRadius12);
 
-ShapeDecoration inputBoxBorderDecoration(BuildContext context) =>
-    ShapeDecoration(shape: inputBoxBorder(context));
+ShapeDecoration inputBoxBorderDecoration(BuildContext context) {
+  final themeExtension = ClerkAuth.themeExtensionOf(context);
+  return ShapeDecoration(
+    color: themeExtension.colors.altBackground,
+    shape: inputBoxBorder(context),
+  );
+}
 
 const firstColumnWidth = 215.0;
 const secondColumnWidth = 280.0;
@@ -182,6 +198,7 @@ const borderRadius8 = BorderRadius.all(Radius.circular(8.0));
 const borderRadius12 = BorderRadius.all(Radius.circular(12.0));
 const borderRadius16 = BorderRadius.all(Radius.circular(16.0));
 const borderRadius18 = BorderRadius.all(Radius.circular(18.0));
+const borderRadius20 = BorderRadius.all(Radius.circular(20.0));
 const borderRadius24 = BorderRadius.all(Radius.circular(24.0));
 const borderRadius28 = BorderRadius.all(Radius.circular(28.0));
 const borderRadius32 = BorderRadius.all(Radius.circular(32.0));
