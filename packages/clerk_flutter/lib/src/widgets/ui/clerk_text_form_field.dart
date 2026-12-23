@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:clerk_flutter/src/widgets/control/clerk_auth.dart';
 import 'package:clerk_flutter/src/widgets/ui/common.dart';
 import 'package:clerk_flutter/src/widgets/ui/input_label.dart';
+import 'package:clerk_flutter/src/widgets/ui/style/clerk_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -170,25 +171,31 @@ class _TextFieldState extends State<_TextField> {
       },
       inputFormatters: widget.inputFormatters,
       autovalidateMode: AutovalidateMode.onUserInteraction,
+      cursorColor: themeExtension.colors.accent,
       decoration: InputDecoration(
         isCollapsed: true,
+        filled: true,
+        fillColor: themeExtension.colors.altBackground,
         hintText: widget.hint,
         hintStyle: themeExtension.styles.inputText,
         border: outlineInputBorder(context),
         enabledBorder: outlineInputBorder(context),
-        focusedBorder: outlineInputBorder(context),
-        contentPadding: allPadding8,
+        focusedBorder: focusedOutlineInputBorder(context),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14.0,
+          vertical: 14.0,
+        ),
         errorStyle: const TextStyle(fontSize: 0),
-        suffixIconConstraints: const BoxConstraints(maxHeight: 16),
-        suffixIcon: _obscureTextIcon(),
+        suffixIconConstraints: const BoxConstraints(maxHeight: 24),
+        suffixIcon: _obscureTextIcon(themeExtension),
       ),
     );
   }
 
-  Widget? _obscureTextIcon() {
+  Widget? _obscureTextIcon(ClerkThemeExtension themeExtension) {
     if (widget.obscureText is bool) {
       return Padding(
-        padding: rightPadding8,
+        padding: rightPadding12,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () {
@@ -200,7 +207,8 @@ class _TextFieldState extends State<_TextField> {
           },
           child: Icon(
             _obscure ? Icons.visibility : Icons.visibility_off,
-            size: 16,
+            size: 18,
+            color: themeExtension.colors.icon,
           ),
         ),
       );

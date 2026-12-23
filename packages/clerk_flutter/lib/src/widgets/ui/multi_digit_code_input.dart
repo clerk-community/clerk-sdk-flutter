@@ -341,6 +341,7 @@ class _PulsingCursorState extends State<_PulsingCursor>
 
   @override
   Widget build(BuildContext context) {
+    final themeExtension = ClerkAuth.themeExtensionOf(context);
     return Align(
       alignment: AlignmentDirectional.bottomCenter,
       child: Padding(
@@ -349,7 +350,7 @@ class _PulsingCursorState extends State<_PulsingCursor>
           width: double.infinity,
           height: widget.height,
           child: ColoredBox(
-            color: Colors.black.withValues(alpha: _curve.value * 0.5),
+            color: themeExtension.colors.accent.withValues(alpha: _curve.value),
           ),
         ),
       ),
@@ -372,13 +373,17 @@ class _CodeDigit extends StatelessWidget {
   Widget build(BuildContext context) {
     final themeExtension = ClerkAuth.themeExtensionOf(context);
     final decoration = BoxDecoration(
-      borderRadius: const BorderRadius.all(Radius.circular(4)),
+      color: themeExtension.colors.altBackground,
+      borderRadius: BorderRadius.all(Radius.circular(isSmall ? 6 : 10)),
       border: Border.fromBorderSide(
-        BorderSide(color: themeExtension.colors.borderSide),
+        hasCursor
+            ? BorderSide(color: themeExtension.colors.accent, width: 1.5)
+            : BorderSide(color: themeExtension.colors.borderSide),
       ),
     );
     final textStyle = TextStyle(
-      color: themeExtension.colors.lightweightText,
+      color: themeExtension.colors.text,
+      fontSize: isSmall ? 12 : 18,
       fontWeight: FontWeight.bold,
     );
 
@@ -391,8 +396,9 @@ class _CodeDigit extends StatelessWidget {
 
     return DecoratedBox(
       decoration: decoration,
-      child: SizedBox.square(
-        dimension: isSmall ? 18.0 : 38.0,
+      child: SizedBox(
+        width: isSmall ? 22.0 : 42.0,
+        height: isSmall ? 22.0 : 46.0,
         child: switch (children.length) {
           2 => Stack(children: children),
           1 => children.first,

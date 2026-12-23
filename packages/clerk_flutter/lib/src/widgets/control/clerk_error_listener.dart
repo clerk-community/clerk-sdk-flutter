@@ -49,6 +49,7 @@ class _ClerkErrorListenerState extends State<ClerkErrorListener> {
       final message = error.localizedMessage(localizations);
       final controller = messenger.showSnackBar(
         SnackBar(
+          backgroundColor: themeExtension.colors.text,
           shape: const RoundedRectangleBorder(
             borderRadius: BorderRadius.only(
               topLeft: Radius.circular(12.0),
